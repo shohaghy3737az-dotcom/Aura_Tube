@@ -22,9 +22,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Cordova
         run: npm install -g cordova
 
@@ -33,7 +30,7 @@ jobs:
           cordova create auratube-app com.maoun.auratube "Aura Tube"
           cd auratube-app
           mkdir -p www/res
-          cp ../logo.png www/res/icon.png || true
+          if [ -f ../logo.png ]; then cp ../logo.png www/res/icon.png; fi
           cat > www/index.html << 'EOF'
           <!doctype html>
           <html>
@@ -58,15 +55,16 @@ jobs:
             <allow-intent href="http://*/*" />
             <allow-intent href="https://*/*" />
             <access origin="*" />
-            <icon src="www/res/icon.png" />
-            <preference name="AndroidPersistentFileLocation" value="Compatibility" />
+            <platform name="android">
+              <icon src="www/res/icon.png" density="xxxhdpi" />
+            </platform>
           </widget>
           EOF
 
       - name: Add Android platform and Build APK
         run: |
           cd auratube-app
-          cordova platform add android
+          cordova platform add android --no-fetch
           cordova build android --debug
 
       - name: Upload APK Artifact
