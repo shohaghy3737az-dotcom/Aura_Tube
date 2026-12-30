@@ -1,0 +1,76 @@
+name: Build Aura Tube APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Cordova
+        run: npm install -g cordova
+
+      - name: Create Cordova App
+        run: |
+          cordova create auratube-app com.maoun.auratube "Aura Tube"
+          cd auratube-app
+          mkdir -p www/res
+          cp ../logo.png www/res/icon.png || true
+          cat > www/index.html << 'EOF'
+          <!doctype html>
+          <html>
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <meta http-equiv="refresh" content="0;url=https://maoun.top/">
+            <title>Aura Tube</title>
+          </head>
+          <body style="background:#0b0f19;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
+            <p>Loading Aura Tube...</p>
+          </body>
+          </html>
+          EOF
+          cat > config.xml << 'EOF'
+          <?xml version='1.0' encoding='utf-8'?>
+          <widget id="com.maoun.auratube" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+            <name>Aura Tube</name>
+            <description>Aura Tube Android App</description>
+            <content src="https://maoun.top/" />
+            <allow-navigation href="*" />
+            <allow-intent href="http://*/*" />
+            <allow-intent href="https://*/*" />
+            <access origin="*" />
+            <icon src="www/res/icon.png" />
+            <preference name="AndroidPersistentFileLocation" value="Compatibility" />
+          </widget>
+          EOF
+
+      - name: Add Android platform and Build APK
+        run: |
+          cd auratube-app
+          cordova platform add android
+          cordova build android --debug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AuraTube-APK
+          path: auratube-app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
