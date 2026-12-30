@@ -1,1 +1,282 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0037ff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Aura Tube</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <link rel="apple-touch-icon" href="./logo.png">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --panel: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e5e7eb;
+      --blue: #0037ff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: #ffffff;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    }
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+    }
+    .top-bar {
+      height: 58px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(11, 15, 25, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+    .route-bar {
+      display: flex;
+      gap: 8px;
+      padding: 8px 14px;
+      overflow-x: auto;
+      background: #111827;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      scrollbar-width: none;
+    }
+    .route-bar::-webkit-scrollbar { display: none; }
+    .route-pill {
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .route-pill.active {
+      background: var(--blue);
+      color: #ffffff;
+    }
+    .stage {
+      position: relative;
+      flex: 1;
+      background: var(--panel);
+      overflow: hidden;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #ffffff;
+    }
+    .fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: #0b0f19;
+      color: #ffffff;
+      gap: 14px;
+    }
+    .fallback.show { display: flex; }
+    .fallback img {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      object-fit: cover;
+      box-shadow: 0 12px 32px rgba(0, 55, 255, 0.35);
+    }
+    .fallback p {
+      margin: 0;
+      max-width: 380px;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .bottom-nav {
+      height: 60px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+    }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--blue); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <a class="brand" href="./">
+        <img src="./logo.png" alt="Aura Tube">
+        <span>Aura Tube</span>
+      </a>
+      <div class="top-actions">
+        <button class="btn" type="button" id="reloadBtn">Reload</button>
+        <a class="btn primary" id="directOpenBtn" href="https://maoun.top/" target="_blank" rel="noopener">Open Site</a>
+      </div>
+    </header>
 
+    <div class="route-bar" role="tablist">
+      <button class="route-pill active" data-path="/">Home</button>
+      <button class="route-pill" data-path="/shorts.php">Shorts</button>
+      <button class="route-pill" data-path="/upload.php">Upload</button>
+      <button class="route-pill" data-path="/profile.php">Profile</button>
+      <button class="route-pill" data-path="/settings.php">Settings</button>
+      <button class="route-pill" data-path="/admin.php">Admin</button>
+    </div>
+
+    <main class="stage">
+      <iframe id="appFrame" src="https://maoun.top/" allow="autoplay; fullscreen; clipboard-write"></iframe>
+      <section class="fallback" id="fallbackBox">
+        <img src="./logo.png" alt="Aura Tube Logo">
+        <h2 style="margin:0;font-size:20px;">Aura Tube Portal</h2>
+        <p>সার্ভারের সিকিউরিটি বা ফ্রেম নিয়মের কারণে ভেতরের ফ্রেমে লোড নাও হতে পারে। সরাসরি মূল সাইটে গিয়ে লগইন, আপলোড ও অ্যাডমিন প্যানেল ব্যবহার করুন।</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <a class="btn primary" id="fallbackOpenBtn" href="https://maoun.top/" target="_blank" rel="noopener" style="padding:10px 16px;font-size:14px;">Launch maoun.top</a>
+          <button class="btn" type="button" id="retryBtn" style="padding:10px 16px;font-size:14px;">Try Frame Again</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-path="/" data-nav="home">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-path="/shorts.php" data-nav="shorts">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
+        <span>Shorts</span>
+      </button>
+      <button class="nav-btn" data-path="/upload.php" data-nav="upload">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        <span>Upload</span>
+      </button>
+      <button class="nav-btn" data-path="/profile.php" data-nav="profile">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const BASE_URL = 'https://maoun.top';
+    const frame = document.getElementById('appFrame');
+    const fallback = document.getElementById('fallbackBox');
+    const directOpenBtn = document.getElementById('directOpenBtn');
+    const fallbackOpenBtn = document.getElementById('fallbackOpenBtn');
+    let checkTimer = null;
+
+    function setRoute(path) {
+      const target = BASE_URL + path;
+      directOpenBtn.href = target;
+      fallbackOpenBtn.href = target;
+      fallback.classList.remove('show');
+
+      document.querySelectorAll('.route-pill').forEach(el => {
+        el.classList.toggle('active', el.dataset.path === path);
+      });
+      document.querySelectorAll('.nav-btn').forEach(el => {
+        el.classList.toggle('active', el.dataset.path === path);
+      });
+
+      frame.src = target;
+      clearTimeout(checkTimer);
+      checkTimer = setTimeout(() => {
+        try {
+          const doc = frame.contentDocument;
+          if (!doc || doc.body.innerHTML.trim() === '') {
+            fallback.classList.add('show');
+          }
+        } catch (e) {
+          // Cross-origin frame loaded or blocked
+        }
+      }, 4500);
+    }
+
+    document.querySelectorAll('[data-path]').forEach(btn => {
+      btn.addEventListener('click', () => setRoute(btn.dataset.path));
+    });
+
+    document.getElementById('reloadBtn').addEventListener('click', () => {
+      fallback.classList.remove('show');
+      frame.src = frame.src;
+    });
+
+    document.getElementById('retryBtn').addEventListener('click', () => {
+      fallback.classList.remove('show');
+      frame.src = directOpenBtn.href;
+    });
+
+    frame.addEventListener('error', () => fallback.classList.add('show'));
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
