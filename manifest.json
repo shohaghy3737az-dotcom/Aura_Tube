@@ -1,1 +1,19 @@
-
+{
+  "name": "Aura Tube",
+  "short_name": "Aura Tube",
+  "description": "Aura Tube mobile web app portal for maoun.top",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f19",
+  "theme_color": "#0037ff",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
